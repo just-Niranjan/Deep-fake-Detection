@@ -1,0 +1,21 @@
+# DINO-MAC Lite (Fast) -- Python 3.10-3.12
+# torch is installed separately with the CUDA build matching `nvidia-smi`, e.g.
+#   pip install torch --index-url https://download.pytorch.org/whl/cu126
+transformers>=4.56
+numpy
+pandas
+scikit-learn
+pillow
+tqdm
+pyyaml
+matplotlib
+seaborn
+pytest
+psutil
+huggingface_hub
+safetensors
+pyarrow
+fastapi
+uvicorn[standard]
+python-multipart
+httpx

@@ -1,0 +1,7 @@
+# H5: H4 with head dropout 0.
+_base_: ../base.yaml
+exp: h5_dropout0
+tier: 0
+tier0_head: {type: mac, supervised_layers: 4, dropout: 0.0}
+loss: {use_supcon: true, use_aux: true}
+views: [clean, corrupt_a, corrupt_b]

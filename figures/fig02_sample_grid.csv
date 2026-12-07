@@ -1,0 +1,13 @@
+seed,split,label,label_code,rel_path,width_px,height_px,sha256
+42,train,real,0,Train/Real/real_32642.jpg,256,256,8429c3c12cb29827d3a3d0debba9034e8e7f2c1dd3b14e886828c6a76a3a6260
+42,train,real,0,Train/Real/real_11128.jpg,256,256,7372e11fd3fe451caf312ab3c70c606f63859189b71169268b0759f8767fd51f
+42,train,real,0,Train/Real/real_1099.jpg,256,256,a73b4fe00b8251a26964feaf2e80beb8e1c19dbffbb1be6f68dfdc24f3a75edb
+42,train,real,0,Train/Real/real_14055.jpg,256,256,a954a98bf7e56321678a883e5b976f0edf1f4861f6768325e82455090fc1391e
+42,train,real,0,Train/Real/real_36541.jpg,256,256,4071d496d947a39996025599729b139191a8f82a8843ff0f761f76c7250efa0f
+42,train,real,0,Train/Real/real_53082.jpg,256,256,bec523bb5f9dad594bb211554201fbbc4b7cb61203635455c0bc07755cc8385d
+42,train,fake,1,Train/Fake/fake_11182.jpg,256,256,c01e8b7dedb55207bc5144436d83a6771dcecd4bc503c6b67c6738d629dde923
+42,train,fake,1,Train/Fake/fake_51111.jpg,256,256,38ad8d73a74296dbebd7b268c7c26d3706b2f99de8bf75bca150b82b5e04b8a4
+42,train,fake,1,Train/Fake/fake_61493.jpg,256,256,d6ad94be023984b823a79fd27a03dab19ce5aad69c25ea7bf11e0b924fd0b7c7
+42,train,fake,1,Train/Fake/fake_29410.jpg,256,256,dbdb1807d407552cad24034edbef2c0627c1a767e25acfd5fb8aec0bbb14641f
+42,train,fake,1,Train/Fake/fake_66865.jpg,256,256,9bce8f05e7152eff6d665496ff13ceec1061cc05a32d20f68da1d0f32788cfe5
+42,train,fake,1,Train/Fake/fake_64533.jpg,256,256,1781cf4292edce8c03ae5dd570ef61a673a624fd69c0cbe7ab41a5a75bfecc63

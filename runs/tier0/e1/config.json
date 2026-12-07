@@ -1,0 +1,16 @@
+{
+  "config_hash": "96e1968673ce626ae813fbb12b018c214449385474a0588a20e4a3e48811c2ed",
+  "fpr_target": 0.01,
+  "head": {
+    "aux": false,
+    "clean_only": false,
+    "dropout": 0.2,
+    "mac": true,
+    "name": "H2",
+    "supcon": false
+  },
+  "kind": "frozen_head",
+  "repo_id": "facebook/dinov3-vitb16-pretrain-lvd1689m",
+  "seed": 42,
+  "tag": "dinov3-vitb16-pretrain-lvd1689m"
+}

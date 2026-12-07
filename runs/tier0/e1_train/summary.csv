@@ -1,0 +1,2 @@
+head,n_seeds,val_mean_auc_mean,val_mean_auc_std,val_macro_corrupted_auc_mean,val_macro_corrupted_auc_std,val_auc_clean_mean,val_auc_clean_std
+H2,1,0.9778471333333334,0.0,0.9772173333333334,0.0,0.9803663333333333,0.0

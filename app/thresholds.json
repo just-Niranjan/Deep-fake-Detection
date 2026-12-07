@@ -1,0 +1,66 @@
+{
+  "label": "Fake is class 1. Scores are sigmoid(final-head logit).",
+  "models": {
+    "f1": {
+      "balanced": {
+        "j": 0.8953333333333333,
+        "n_validation": 6000,
+        "rule": "maximize TPR minus FPR on validation scores only; ties keep the lower threshold",
+        "source": "runs/f1_cls/val_clean_scores.npz",
+        "validation_fpr": 0.05366666666666667,
+        "validation_recall": 0.949,
+        "value": 0.6151291878105429
+      },
+      "strict": {
+        "rule": "smallest threshold with false-positive rate at most 1% on clean validation reals",
+        "source": "runs/f1_cls/frozen.json",
+        "validation_fpr": 0.01,
+        "validation_recall": 0.775,
+        "value": 0.9707134889852906
+      },
+      "test_at_balanced": {
+        "fpr": 0.0727877332348051,
+        "n": 10905,
+        "note": "balanced was chosen on validation after the results were seen",
+        "recall": 0.9464675892206846
+      },
+      "test_at_strict": {
+        "fpr": 0.009975983742841308,
+        "n": 10905,
+        "note": "Strict threshold was frozen on clean validation reals before test evaluation.",
+        "recall": 0.767115804806992
+      }
+    },
+    "f2": {
+      "balanced": {
+        "j": 0.8923333333333333,
+        "n_validation": 6000,
+        "rule": "maximize TPR minus FPR on validation scores only; ties keep the lower threshold",
+        "source": "runs/f2_mac/val_clean_scores.npz",
+        "validation_fpr": 0.052,
+        "validation_recall": 0.9443333333333334,
+        "value": 0.6540597984271485
+      },
+      "strict": {
+        "rule": "smallest threshold with false-positive rate at most 1% on clean validation reals",
+        "source": "runs/f2_mac/frozen.json",
+        "validation_fpr": 0.01,
+        "validation_recall": 0.7636666666666667,
+        "value": 0.978847901833761
+      },
+      "test_at_balanced": {
+        "fpr": 0.06835396268243119,
+        "n": 10905,
+        "note": "balanced was chosen on validation after the results were seen",
+        "recall": 0.9413692643845594
+      },
+      "test_at_strict": {
+        "fpr": 0.009975983742841308,
+        "n": 10905,
+        "note": "Strict threshold was frozen on clean validation reals before test evaluation.",
+        "recall": 0.7458120903131829
+      }
+    }
+  },
+  "test_labels_used_to_choose_threshold": false
+}

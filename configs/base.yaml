@@ -1,0 +1,131 @@
+# Shared defaults for every experiment. Experiment configs inherit with `_base_: ../base.yaml`
+# and may override any key (dicts are merged recursively, everything else is replaced).
+# `${VAR:-default}` is expanded from the environment by dinomac.config.load_config.
+# Use forward slashes in paths (Windows path-length / escaping pitfalls).
+
+project: dino-mac-lite-fast
+seed: 42
+
+# ---- paths ---------------------------------------------------------------------------
+dataset_root: Dataset              # Train / Validation / Test sit directly here (DECISIONS.md)
+data_dir: data                       # manifest.csv, audit.json, subsets.json (small, in project)
+runs_dir: runs
+figures_dir: figures
+reports_dir: reports
+logs_dir: logs
+# Large arrays (materialized eval sets, Tier 0 feature caches). D: is too small, see DECISIONS.md.
+cache_dir: ${DINOMAC_CACHE:-C:/MSA2_cache}
+generated_config: configs/generated/fast.yaml   # written by `probe`: microbatch, workers, N_seen, precision
+
+# ---- data ----------------------------------------------------------------------------
+image_size: 224
+label_map: {real: 0, fake: 1}        # Fake = 1
+data:
+  pool_size: 40000                   # balanced, from train
+  feature_size: 20000                # balanced subset of pool (Tier 0 cache)
+  val_s_size: 6000                   # balanced, from validation
+  val_s_corrupted_size: 3000         # balanced subset of val_s, 4 families at severity 2
+  test_s_size: 4000                  # balanced from test (largest balanced size if fewer)
+  hflip_p: 0.5
+
+# ---- models --------------------------------------------------------------------------
+backbone: facebook/dinov3-vits16-pretrain-lvd1689m        # Small (d=384, 12 blocks, 4 registers)
+base_backbone: facebook/dinov3-vitb16-pretrain-lvd1689m   # Base, frozen only (E1)
+fallback_backbones:                  # only if gated access fails after one honest attempt (deviation)
+  - facebook/dinov2-with-registers-small
+  - facebook/dinov2-with-registers-base
+model:
+  head_type: mac                     # mac | cls
+  n_aux_heads: 3                     # heads on the last 4 blocks: 3 aux + 1 final
+  head_hidden_dim: 384
+  head_dropout: 0.2
+  drop_path: 0.1
+  attn_implementation: sdpa
+  lora:
+    rank: 8
+    alpha: 16
+    start_block: 6                   # LoRA on Q, K, V of blocks 6-11 only
+    dropout: 0.0
+
+# ---- loss ----------------------------------------------------------------------------
+loss:
+  use_supcon: true
+  use_aux: true
+  supcon_weight: 0.0625              # 1/16
+  supcon_temperature: 0.1            # implementation choice, recorded in the report
+  aux_weight: 0.25
+  pos_weight: 1.0                    # balanced pool
+
+# ---- Tier 1 training (identical for F1 and F2; fairness rule) -----------------------------
+train:
+  optimizer: adamw
+  lr_lora: 2.0e-4
+  lr_head: 1.0e-3
+  weight_decay: 0.01
+  warmup_frac: 0.05
+  schedule: cosine
+  grad_clip: 1.0
+  effective_batch: 64                # through gradient accumulation
+  microbatch: null                   # null -> from generated_config (probe)
+  samples_seen: null                 # null -> N_seen from generated_config (probe)
+  target_minutes: 45
+  n_validations: 4                   # evenly spaced
+  precision: null                    # null -> from probe parity check (bf16 | fp16 | fp32)
+  tf32: true
+  num_workers: null                  # null -> from probe (4, 6, 8 tried)
+  persistent_workers: true
+  pin_memory: true
+  prefetch_factor: 4
+  activation_checkpointing: false    # enable on the six LoRA blocks only if OOM
+  max_auto_resumes: 3
+  seed: 42
+  corruption_seed: 42                # shared by F1 and F2 -> identical corruption streams
+
+# ---- evaluation ----------------------------------------------------------------------
+eval:
+  batch_size: 64
+  max_val_fpr: 0.01                  # threshold: smallest value with FPR <= 1% on clean Val-S reals
+  bootstrap_resamples: 1000
+  bootstrap_seed: 0
+  ece_bins: 10
+  checkpoint_metric: mean_val_auc    # mean ROC-AUC over clean + 4 corrupted families (severity 2)
+  benchmark_warmup: 20
+  benchmark_iters: 200
+
+# ---- Tier 0 (frozen features) ------------------------------------------------------------
+tier0:
+  seeds: [42, 43, 44]
+  views_per_image: 3                 # clean + 2 random training-style corruptions
+  n_layers: 4                        # last four blocks, final LayerNorm applied, fp16 cache
+  batch_size: 512
+  lr: 1.0e-3
+  weight_decay: 0.01
+  epochs: 30                         # implementation choice (DECISIONS.md)
+  feature_batch_size: 64
+  m0_candidates: [h2_mac_final, h3_mac_4layer, h4_mac_supcon, h5_dropout0, h6_clean_only]
+  m0_selection_metric: val_macro_auc # validation only, never test
+
+# ---- probe (phase 5) -----------------------------------------------------------------
+probe:
+  parity_images: 256
+  max_logit_diff: 0.05
+  max_auc_diff: 0.001
+  microbatches: [32, 16, 8, 4]
+  max_reserved_gb: 5.0
+  sustained_minutes: 3
+  nvidia_smi_interval_s: 2
+  worker_candidates: [4, 6, 8]
+  min_free_ram_gb: 4.0
+  budget_fraction: 0.9               # N_seen = 0.9 * target_minutes * 60 * images/s, floor to 256
+  n_seen_multiple: 256
+  min_n_seen: 40000                  # below this: apply the fallback ladder (DEVIATIONS.md)
+
+# ---- doctor (phase 0) ----------------------------------------------------------------
+doctor:
+  min_free_disk_gb: 20
+  min_free_ram_gb: 2.5   # deviation: free RAM hovered at 3.0-3.8 GB; probe still caps workers at 4 GB
+  min_free_vram_gb: 4
+
+env:
+  PYTHONUTF8: "1"
+  MPLBACKEND: Agg

@@ -1,0 +1,190 @@
+{
+  "created_utc": "2026-11-28T08:00:29Z",
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "vram_total_gib": 5.99951171875,
+    "torch": "2.6.0+cu124",
+    "cuda": "12.4",
+    "bf16_supported": true,
+    "tf32_matmul": true,
+    "cpu_count": 20,
+    "ram_total_gib": 15.648632049560547,
+    "ram_free_gib": 3.8612518310546875,
+    "backbone": "facebook/dinov3-vits16-pretrain-lvd1689m"
+  },
+  "settings": {
+    "target_minutes": 45.0,
+    "parity_images": 256,
+    "parity_fit_images": 512,
+    "logit_tol": 0.05,
+    "auc_tol": 0.001,
+    "microbatches": [
+      32,
+      16,
+      8,
+      4
+    ],
+    "throughput_seconds": 6.0,
+    "best_within": 0.1,
+    "vram_limit_gib": 5.0,
+    "sustained_seconds": 180.0,
+    "sustained_warmup_s": 10.0,
+    "sustained_tail_s": 60.0,
+    "nvsmi_interval_s": 2.0,
+    "worker_options": [
+      4,
+      6,
+      8
+    ],
+    "cpu_seconds": 20.0,
+    "min_free_ram_gib": 4.0,
+    "cpu_headroom": 1.2,
+    "n_seen_multiple": 256,
+    "min_n_seen": 40000,
+    "safety": 0.9
+  },
+  "parity": {
+    "n_eval": 256,
+    "n_head_fit": 512,
+    "reference": "fp32 (TF32 disabled)",
+    "fp32_auc": 0.9153235653235653,
+    "fp32_logit_std": 11.463472366333008,
+    "criteria": {
+      "max_abs_logit_diff": 0.05,
+      "abs_auc_diff": 0.001
+    },
+    "bf16": {
+      "finite": true,
+      "max_abs_logit_diff": 0.41032981872558594,
+      "mean_abs_logit_diff": 0.08010244369506836,
+      "max_abs_feature_diff": 0.044003359973430634,
+      "rel_feature_l2_diff": 0.006914083380252123,
+      "auc": 0.9156288156288156,
+      "abs_auc_diff": 0.00030525030525030417,
+      "accepted": false
+    },
+    "fp16": {
+      "finite": true,
+      "max_abs_logit_diff": 0.05097484588623047,
+      "mean_abs_logit_diff": 0.011167098768055439,
+      "max_abs_feature_diff": 0.0103987455368042,
+      "rel_feature_l2_diff": 0.0010355429258197546,
+      "auc": 0.9152625152625152,
+      "abs_auc_diff": 6.105006105006083e-05,
+      "accepted": false
+    },
+    "chosen": "fp32"
+  },
+  "precision": "fp32",
+  "throughput": [
+    {
+      "microbatch": 32,
+      "precision": "fp32",
+      "fwd_ips": 268.53352312797665,
+      "fwd_oom": false,
+      "fwd_peak_allocated_gib": 0.2343149185180664,
+      "fwd_peak_reserved_gib": 0.322265625,
+      "fwdbwd_ips": 123.37657987688618,
+      "fwdbwd_oom": false,
+      "fwdbwd_peak_allocated_gib": 0.8614263534545898,
+      "fwdbwd_peak_reserved_gib": 0.927734375,
+      "peak_allocated_gib": 0.8614263534545898,
+      "peak_reserved_gib": 0.927734375
+    },
+    {
+      "microbatch": 16,
+      "precision": "fp32",
+      "fwd_ips": 257.9400023910659,
+      "fwd_oom": false,
+      "fwd_peak_allocated_gib": 0.17046117782592773,
+      "fwd_peak_reserved_gib": 0.208984375,
+      "fwdbwd_ips": 110.61606762914869,
+      "fwdbwd_oom": false,
+      "fwdbwd_peak_allocated_gib": 0.4906949996948242,
+      "fwdbwd_peak_reserved_gib": 0.541015625,
+      "peak_allocated_gib": 0.4906949996948242,
+      "peak_reserved_gib": 0.541015625
+    },
+    {
+      "microbatch": 8,
+      "precision": "fp32",
+      "fwd_ips": 237.77115313571625,
+      "fwd_oom": false,
+      "fwd_peak_allocated_gib": 0.1406722068786621,
+      "fwd_peak_reserved_gib": 0.169921875,
+      "fwdbwd_ips": 81.07074653646897,
+      "fwdbwd_oom": false,
+      "fwdbwd_peak_allocated_gib": 0.30721282958984375,
+      "fwdbwd_peak_reserved_gib": 0.365234375,
+      "peak_allocated_gib": 0.30721282958984375,
+      "peak_reserved_gib": 0.365234375
+    },
+    {
+      "microbatch": 4,
+      "precision": "fp32",
+      "fwd_ips": 148.67107801621026,
+      "fwd_oom": false,
+      "fwd_peak_allocated_gib": 0.12765264511108398,
+      "fwd_peak_reserved_gib": 0.150390625,
+      "fwdbwd_ips": 44.7896917314702,
+      "fwdbwd_oom": false,
+      "fwdbwd_peak_allocated_gib": 0.2181682586669922,
+      "fwdbwd_peak_reserved_gib": 0.248046875,
+      "peak_allocated_gib": 0.2181682586669922,
+      "peak_reserved_gib": 0.248046875
+    }
+  ],
+  "microbatch": 32,
+  "sustained": {
+    "microbatch": 32,
+    "precision": "fp32",
+    "duration_s": 180.25784220000787,
+    "images": 22272,
+    "steps": 348,
+    "initial_ips": 123.69113290828072,
+    "overall_ips": 123.86474506569962,
+    "tail_ips": 124.49343484693102,
+    "sustained_ips": 123.86474506569962,
+    "peak_allocated_gib": 0.8884811401367188,
+    "peak_reserved_gib": 0.966796875,
+    "nvidia_smi_fields": [
+      "clocks.sm",
+      "clocks.mem",
+      "temperature.gpu",
+      "power.draw",
+      "utilization.gpu",
+      "memory.used",
+      "clocks_throttle_reasons.active"
+    ],
+    "nvidia_smi_errors": [],
+    "sm_clock_start_mhz": 1942.0,
+    "sm_clock_end_mhz": 1710.0,
+    "max_temp_c": 80.03,
+    "mean_power_w": 58.47568181818181
+  },
+  "cpu_aug": [
+    {
+      "workers": 0,
+      "images_per_s": 92.46515086362828,
+      "images": 1856,
+      "seconds": 20.072427099992638,
+      "min_free_ram_gib": 3.389301300048828,
+      "skipped": false
+    }
+  ],
+  "sustained_ips": 123.86474506569962,
+  "best_cpu_ips": 92.46515086362828,
+  "cpu_exceeds_training": false,
+  "limiting_factor": "cpu_data_loading",
+  "budget_ips": 92.46515086362828,
+  "workers": 0,
+  "target_minutes": 45.0,
+  "n_seen_formula": "floor(0.9 * 45.0 * 60 * ips / 256) * 256",
+  "N_seen": 224512,
+  "n_seen": 224512,
+  "n_seen_if_30_min": 149760,
+  "projected_train_minutes": 40.46785877400815,
+  "steps": 3508,
+  "fallback_required": false,
+  "probe_wall_minutes": 4.508411196867625
+}

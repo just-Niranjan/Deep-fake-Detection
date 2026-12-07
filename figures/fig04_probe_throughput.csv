@@ -1,0 +1,17 @@
+microbatch,series,value
+4,fwd_ips_images_per_s,148.671078
+8,fwd_ips_images_per_s,237.7711531
+16,fwd_ips_images_per_s,257.9400024
+32,fwd_ips_images_per_s,268.5335231
+4,fwdbwd_ips_images_per_s,44.78969173
+8,fwdbwd_ips_images_per_s,81.07074654
+16,fwdbwd_ips_images_per_s,110.6160676
+32,fwdbwd_ips_images_per_s,123.3765799
+4,peak_reserved_gib,0.248046875
+8,peak_reserved_gib,0.365234375
+16,peak_reserved_gib,0.541015625
+32,peak_reserved_gib,0.927734375
+4,peak_allocated_gib,0.2181682587
+8,peak_allocated_gib,0.3072128296
+16,peak_allocated_gib,0.4906949997
+32,peak_allocated_gib,0.8614263535

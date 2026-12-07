@@ -1,0 +1,26 @@
+{
+  "best_step": 2012,
+  "best_val_mean_auc": 0.9860613555555556,
+  "completed": true,
+  "frozen": {
+    "best_step": 2012,
+    "best_val_mean_auc": 0.9860613555555556,
+    "checkpoint": "best.pt",
+    "checkpoint_hash": "418fb30bf1b040906cfb181b3f7e93f4a50ba328979db19b5663d115b2126ecf",
+    "clean_val_auc_best_checkpoint": 0.9876783333333333,
+    "config_hash": "d8d446ac2d48055fe196dd164fb6c06e7d1e65cd09d5468d630f61809826757c",
+    "created_utc": "2026-11-28T10:55:00+00:00",
+    "fpr_target": 0.01,
+    "manifest_hash": "68c42a828f69ca9f3822437e12a824f7004e3d30f93cb2aaa79fcd82e61f8de9",
+    "precision": "fp32",
+    "repo_id": "facebook/dinov3-vits16-pretrain-lvd1689m",
+    "seed": 42,
+    "threshold": 0.9707134889852906,
+    "threshold_space": "probability (sigmoid of the final-head logit)",
+    "val_fpr_at_threshold": 0.01,
+    "val_n_real": 3000
+  },
+  "samples_seen": 128768,
+  "steps": 2012,
+  "train_time_s": 2003.1050470002374
+}

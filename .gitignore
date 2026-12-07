@@ -1,0 +1,115 @@
+# Python / env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.Python
+
+# Secrets and local machine state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+secrets*.json
+.huggingface/
+.cache/
+
+# Dataset and large local data (do not publish)
+Dataset/
+data/manifest.csv
+data/manifest_dedup.csv
+data/materialized/
+data/**/*.npy
+data/**/*.npy.partial
+*.npy
+*.npy.partial
+*.npz
+*.h5
+*.parquet
+
+# Trained weights and heavy run artifacts
+runs/**/*.pt
+runs/**/*.pth
+runs/**/*.ckpt
+runs/**/*.bin
+runs/**/*.onnx
+runs/**/*.npy
+runs/**/*.npz
+runs/**/*.npz.index
+runs/**/*.npz.data-*
+
+# Logs (doctor.json names the HF account; server logs are local)
+logs/
+*.log
+
+# Node / frontend build deps
+ui/node_modules/
+ui/playwright-report/
+ui/test-results/
+ui/screenshots/
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.cursor/
+.vscode/
+*.swp
+*~
+
+# LaTeX / paper build junk
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/front_preview*.png
+paper/author_header*.png
+paper/page-*.png
+paper/DINO-MAC_page-*.png
+
+# Named reports / author pages (names, reg nos, emails) — keep private
+paper/*.pdf
+paper/DINO-MAC_IEEE.tex
+paper/front_page.tex
+paper/report_with_cover.tex
+paper/amrita_logo.png
+paper/figures/
+
+# Presentation with team names / IDs
+presentation/*.pptx
+presentation/presentation_script.md
+presentation/script_*.md
+presentation/build_pptx.py
+presentation/format_preview/
+presentation/preview/
+presentation/_read_format*.py
+PPT format/
+
+# Machine / account reports (Windows path, HF username)
+reports/
+report.md
+UI_REPORT.md
+
+# Nested clone of the remote (do not commit another .git inside this repo)
+Deep-fake-detection/
+
+# Local launcher binary / temp / generated cache
+DinoMacDetector.exe
+app/cache/
+*.tmp
+*.temp
+ui_server.out
+ui_server.err

@@ -1,0 +1,7 @@
+# H1: CLS token of the final layer, one head, BCE only (frozen features).
+_base_: ../base.yaml
+exp: h1_cls_final
+tier: 0
+tier0_head: {type: cls, supervised_layers: 1, dropout: 0.2}
+loss: {use_supcon: false, use_aux: false}
+views: [clean, corrupt_a, corrupt_b]

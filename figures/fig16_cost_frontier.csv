@@ -1,0 +1,13 @@
+model,precision,metric,value
+e1,fp32,median_batch1_latency_s,0.01891584015
+e1,fp32,peak_vram_gib,0.348528862
+e1,fp32,macro_corrupted_auc,0.9520369
+f1_cls,fp32,median_batch1_latency_s,0.0257587204
+f1_cls,fp32,peak_vram_gib,0.09453392029
+f1_cls,fp32,macro_corrupted_auc,0.9765005
+f2_mac,fp32,median_batch1_latency_s,0.02838105583
+f2_mac,fp32,peak_vram_gib,0.09728050232
+f2_mac,fp32,macro_corrupted_auc,0.97645715
+m0,fp32,median_batch1_latency_s,0.02826340866
+m0,fp32,peak_vram_gib,0.09837913513
+m0,fp32,macro_corrupted_auc,0.9426989333

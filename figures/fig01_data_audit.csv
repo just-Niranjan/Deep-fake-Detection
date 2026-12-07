@@ -1,0 +1,16 @@
+panel,series,category,value
+counts,raw,train/real,70001
+counts,kept,train/real,53255
+counts,raw,train/fake,70001
+counts,kept,train/fake,69996
+counts,raw,val/real,19787
+counts,kept,val/real,19403
+counts,raw,val/fake,19641
+counts,kept,val/fake,19641
+counts,raw,test/real,5413
+counts,kept,test/real,5413
+counts,raw,test/fake,5492
+counts,kept,test/fake,5492
+exclusions,excluded,duplicate_within_split,11801
+exclusions,excluded,duplicate_of_higher_priority_split,5334
+native_width,histogram,255.5:256.5,190335

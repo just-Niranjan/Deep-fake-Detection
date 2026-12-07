@@ -1,0 +1,7 @@
+# H3: MAC + 4-layer deep supervision (3 aux heads, weight 0.25), BCE only.
+_base_: ../base.yaml
+exp: h3_mac_4layer
+tier: 0
+tier0_head: {type: mac, supervised_layers: 4, dropout: 0.2}
+loss: {use_supcon: false, use_aux: true}
+views: [clean, corrupt_a, corrupt_b]

@@ -1,0 +1,7 @@
+# H6: H4 trained on clean views only (isolates the value of corrupted training views).
+_base_: ../base.yaml
+exp: h6_clean_only
+tier: 0
+tier0_head: {type: mac, supervised_layers: 4, dropout: 0.2}
+loss: {use_supcon: true, use_aux: true}
+views: [clean]

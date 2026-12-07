@@ -1,0 +1,7 @@
+# H4: H3 + SupCon (weight 1/16, temperature 0.1, within-batch).
+_base_: ../base.yaml
+exp: h4_mac_supcon
+tier: 0
+tier0_head: {type: mac, supervised_layers: 4, dropout: 0.2}
+loss: {use_supcon: true, use_aux: true}
+views: [clean, corrupt_a, corrupt_b]

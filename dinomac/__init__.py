@@ -1,0 +1,1 @@
+"""DINO-MAC Lite (Fast)."""

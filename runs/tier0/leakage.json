@@ -1,0 +1,14 @@
+{
+  "status": "ok",
+  "nn_sim_npy": "nn_sim.npy",
+  "scores": "m0 clean-test logits, model already frozen",
+  "n_test": 10905,
+  "n_pool": 40000,
+  "median_sim": 0.6626524329185486,
+  "mean_sim": 0.6620665788650513,
+  "max_sim": 0.9781461358070374,
+  "n_most_similar": 5452,
+  "auc_most_similar_half": 0.967776351142007,
+  "auc_rest": 0.9394887999726411,
+  "auc_all": 0.9533453358555628
+}

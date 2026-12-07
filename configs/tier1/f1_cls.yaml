@@ -1,0 +1,13 @@
+# F1 (baseline): Small + LoRA (blocks 6-11) + one CLS head on the final layer, BCE only.
+# Everything outside `exp`, `model` and `loss` comes from base.yaml and MUST stay identical to
+# f2_mac.yaml (tests/test_engine.py::test_f1_f2_share_budget_and_optimizer enforces this).
+_base_: ../base.yaml
+
+exp: f1_cls
+tier: 1
+model:
+  head_type: cls
+  n_aux_heads: 0
+loss:
+  use_supcon: false
+  use_aux: false

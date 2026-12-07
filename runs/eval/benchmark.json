@@ -1,0 +1,87 @@
+{
+  "amp_precision": "fp32",
+  "batch_size": 1,
+  "created_utc": "2026-11-28T11:34:12+00:00",
+  "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "image_size": 224,
+  "iters": 200,
+  "models": {
+    "e1": {
+      "checkpoint": "D:\\MSA2\\runs\\tier0\\e1\\head.pt",
+      "latency_ms": {
+        "fp32": {
+          "max_ms": 36.53120040893555,
+          "mean_ms": 20.935392608642577,
+          "median_ms": 18.91584014892578,
+          "min_ms": 13.16966438293457,
+          "p95_ms": 33.74904155731201
+        }
+      },
+      "peak_memory_allocated_by_precision": {
+        "fp32": 374230016
+      },
+      "peak_memory_allocated_bytes": 374230016,
+      "status": "ok"
+    },
+    "f1_cls": {
+      "checkpoint": "D:\\MSA2\\runs\\f1_cls\\best.pt",
+      "latency_ms": {
+        "fp32": {
+          "max_ms": 42.2751350402832,
+          "mean_ms": 25.685259370803834,
+          "median_ms": 25.75872039794922,
+          "min_ms": 10.565631866455078,
+          "p95_ms": 37.71585884094238
+        }
+      },
+      "peak_memory_allocated_by_precision": {
+        "fp32": 101505024
+      },
+      "peak_memory_allocated_bytes": 101505024,
+      "status": "ok"
+    },
+    "f2_mac": {
+      "checkpoint": "D:\\MSA2\\runs\\f2_mac\\best.pt",
+      "latency_ms": {
+        "fp32": {
+          "max_ms": 49.93843078613281,
+          "mean_ms": 27.753998074531555,
+          "median_ms": 28.38105583190918,
+          "min_ms": 11.627519607543945,
+          "p95_ms": 39.529405212402345
+        }
+      },
+      "peak_memory_allocated_by_precision": {
+        "fp32": 104454144
+      },
+      "peak_memory_allocated_bytes": 104454144,
+      "status": "ok"
+    },
+    "m0": {
+      "checkpoint": "D:\\MSA2\\runs\\tier0\\m0\\head.pt",
+      "latency_ms": {
+        "fp32": {
+          "max_ms": 41.19123077392578,
+          "mean_ms": 25.62158962726593,
+          "median_ms": 28.263408660888672,
+          "min_ms": 10.722047805786133,
+          "p95_ms": 36.95554523468017
+        }
+      },
+      "peak_memory_allocated_by_precision": {
+        "fp32": 105633792
+      },
+      "peak_memory_allocated_bytes": 105633792,
+      "status": "ok"
+    }
+  },
+  "nvidia_smi": {
+    "clocks_sm": 1875.0,
+    "memory_used": 2454.0,
+    "power_draw": 35.92,
+    "temperature_gpu": 63.47,
+    "utilization_gpu": 33.0
+  },
+  "path": "D:\\MSA2\\runs\\eval\\benchmark.json",
+  "warmup": 50
+}

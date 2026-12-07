@@ -1,0 +1,16 @@
+{
+  "checkpoint": "head.pt",
+  "checkpoint_hash": "ba59d84c72deff071160f601a1400051bb12a2692d5afda014be65970b6b50d0",
+  "config_hash": "96e1968673ce626ae813fbb12b018c214449385474a0588a20e4a3e48811c2ed",
+  "created_utc": "2026-11-28T09:09:29+00:00",
+  "fpr_target": 0.01,
+  "head": "H2",
+  "manifest_hash": "68c42a828f69ca9f3822437e12a824f7004e3d30f93cb2aaa79fcd82e61f8de9",
+  "seed": 42,
+  "tag": "dinov3-vitb16-pretrain-lvd1689m",
+  "threshold": 0.999898197417268,
+  "threshold_space": "probability (sigmoid of the final-head logit)",
+  "val_auc_clean": 0.9803663333333333,
+  "val_fpr_at_threshold": 0.01,
+  "val_n_real": 3000
+}

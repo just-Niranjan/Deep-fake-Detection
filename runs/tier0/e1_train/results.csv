@@ -1,0 +1,2 @@
+head,seed,steps,batch_size,n_train_rows,best_step,train_loss_at_last_eval,val_mean_auc,val_macro_corrupted_auc,val_auc_clean,val_auc_jpeg_40,val_auc_blur_1,val_auc_noise_8,val_auc_down_0.5,head_file
+H2,42,3516,512,60000,2813,0.003853046800941229,0.9778471333333334,0.9772173333333334,0.9803663333333333,0.9770231111111111,0.9786648888888889,0.9752022222222222,0.9779791111111111,D:/MSA2/runs/tier0/e1_train/heads/H2_seed42.pt

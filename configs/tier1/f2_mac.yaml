@@ -1,0 +1,12 @@
+# F2 (primary): Small + LoRA (blocks 6-11) + MAC (CLS + 4 registers + mean patch = 2304)
+# + 4-layer deep supervision + SupCon. Same data, budget, optimizer and microbatch as F1.
+_base_: ../base.yaml
+
+exp: f2_mac
+tier: 1
+model:
+  head_type: mac
+  n_aux_heads: 3
+loss:
+  use_supcon: true
+  use_aux: true

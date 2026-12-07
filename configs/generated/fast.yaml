@@ -1,0 +1,5 @@
+train:
+  microbatch: 32
+  samples_seen: 128768
+  precision: fp32
+  num_workers: 0

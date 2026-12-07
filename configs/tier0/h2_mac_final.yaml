@@ -1,0 +1,7 @@
+# H2: MAC fusion (6d) on the final layer, one head, BCE only.
+_base_: ../base.yaml
+exp: h2_mac_final
+tier: 0
+tier0_head: {type: mac, supervised_layers: 1, dropout: 0.2}
+loss: {use_supcon: false, use_aux: false}
+views: [clean, corrupt_a, corrupt_b]
