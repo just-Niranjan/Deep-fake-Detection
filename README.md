@@ -2,13 +2,17 @@
 
 A deepfake detector that scores face images as real or fake using a fine-tuned vision model.
 
+- Website: https://deep-fake-detection-dinomac.vercel.app
+- Scoring service: https://sinjojo-deep-fake-detection.hf.space
+- Dataset: https://huggingface.co/datasets/Hemg/deepfake-and-real-images
+
 This project adapts **DINOv3-Small** with **LoRA** and compares two classification heads on the same training budget. It evaluates clean images and the same images under compression, blur, noise, rescaling, and mixed degradations. A local web UI can score uploaded faces.
 
 ---
 
 ## What this project does
 
-1. Loads one public face dataset (`Real` / `Fake` splits).
+1. Loads one public face dataset, [Hemg/deepfake-and-real-images](https://huggingface.co/datasets/Hemg/deepfake-and-real-images) (`Real` / `Fake` splits).
 2. Removes exact pixel duplicates.
 3. Preprocesses each image to a 224×224 crop and ImageNet-normalises it.
 4. Fine-tunes DINOv3-Small with LoRA on later transformer blocks.
@@ -93,11 +97,13 @@ Vercel can host the **static React UI only**. The FastAPI + PyTorch detector (GP
 4. Framework preset: Vite. Build: `npm run build`. Output: `dist`.
 5. Deploy.
 
-Without a public API, Detect / Batch / health calls will fail on Vercel. To make scoring work from the hosted UI you must:
+The Hugging Face Space is the public scoring API. Vercel stays a static site and calls that Space.
 
-- Host `python -m app.main` somewhere reachable (GPU machine / cloud VM), **and**
-- Set Vercel env `VITE_API_BASE` to that API origin (no trailing slash), **and**
-- Allow that Vercel origin in the API CORS settings.
+1. In the Vercel project, set **Environment Variable** `VITE_API_BASE` to `https://sinjojo-deep-fake-detection.hf.space` (no trailing slash).
+2. Redeploy. Vite reads that variable at build time, so a new deploy is required.
+3. Open the Vercel site, upload a face image, and submit. The first score can take a few minutes.
+
+Detect and Batch use the Space. Sample images and the results charts are not on the Space, so those sections stay empty. Free ZeroGPU time still limits how many scores you can run per day.
 
 Local use stays the same: `.\run_ui.ps1` with no `VITE_API_BASE`.
 
