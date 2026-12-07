@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getJson, metric } from "./api";
+import { apiUrl, getJson, metric } from "./api";
 import { SeriesChart } from "./widgets";
 
 interface Figure { name: string; caption: string; png: boolean; csv: boolean }
@@ -97,7 +97,7 @@ export default function Results() {
           {data.figures.map((figure) => (
             <button type="button" className="raised" key={figure.name} onClick={() => setOpen(figure)}>
               {figure.png ? (
-                <img src={`/api/figures/${figure.name}.webp`} alt="" loading="lazy" decoding="async" />
+                <img src={apiUrl(`/api/figures/${figure.name}.webp`)} alt="" loading="lazy" decoding="async" />
               ) : <p>not available</p>}
               <strong>{figure.name}</strong>
               <span className="muted">{figure.caption}</span>
@@ -108,7 +108,7 @@ export default function Results() {
       {open ? (
         <div className="lightbox" role="dialog" aria-modal="true" aria-label={open.name}>
           <div className="card raised">
-            {open.png ? <img src={`/api/figures/${open.name}.png`} alt={open.caption} /> : <p>not available</p>}
+            {open.png ? <img src={apiUrl(`/api/figures/${open.name}.png`)} alt={open.caption} /> : <p>not available</p>}
             <p>{open.caption}</p>
             <button type="button" className="btn" onClick={() => setOpen(null)}>Close</button>
           </div>

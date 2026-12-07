@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getJson, predict, type PredictRow } from "./api";
+import { apiUrl, getJson, predict, type PredictRow } from "./api";
 import { Verdict } from "./widgets";
 
 interface Sample { id: string; url: string }
@@ -39,7 +39,7 @@ export default function Detect({ model, setModel }: { model: string; setModel: (
   }
 
   async function runSample(sample: Sample) {
-    setPreview(sample.url);
+    setPreview(apiUrl(sample.url));
     const form = new FormData();
     form.set("model", model);
     form.set("stress", "false");
@@ -102,7 +102,7 @@ export default function Detect({ model, setModel }: { model: string; setModel: (
         <div className="samples">
           {samples.map((sample, index) => (
             <button type="button" key={sample.id} onClick={() => void runSample(sample)} aria-label={`Try sample ${index + 1}`}>
-              <img src={sample.url} alt="" />
+              <img src={apiUrl(sample.url)} alt="" />
             </button>
           ))}
         </div>

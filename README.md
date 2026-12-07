@@ -83,6 +83,24 @@ Then open `http://127.0.0.1:8000/`.
 
 Frontend: Vite + React + TypeScript under `ui/` (build with `npm install && npm run build` in `ui/` if `ui/dist` is missing).
 
+### Deploy the UI on Vercel
+
+Vercel can host the **static React UI only**. The FastAPI + PyTorch detector (GPU, checkpoints, dataset samples) **cannot** run on Vercel.
+
+1. Push this repo to GitHub.
+2. In Vercel: **Add New Project** → import the repo.
+3. Set **Root Directory** to `ui`.
+4. Framework preset: Vite. Build: `npm run build`. Output: `dist`.
+5. Deploy.
+
+Without a public API, Detect / Batch / health calls will fail on Vercel. To make scoring work from the hosted UI you must:
+
+- Host `python -m app.main` somewhere reachable (GPU machine / cloud VM), **and**
+- Set Vercel env `VITE_API_BASE` to that API origin (no trailing slash), **and**
+- Allow that Vercel origin in the API CORS settings.
+
+Local use stays the same: `.\run_ui.ps1` with no `VITE_API_BASE`.
+
 ---
 
 ## Requirements

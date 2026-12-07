@@ -1,3 +1,11 @@
+/** Empty in local Vite (proxy /api → 127.0.0.1:8000). Set VITE_API_BASE on Vercel to a public API origin. */
+const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, "") || "";
+
+export function apiUrl(path: string): string {
+  if (path.startsWith("http://") || path.startsWith("https://")) return path;
+  return `${API_BASE}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
 export type Zone = "likely_fake" | "uncertain_leans_fake" | "likely_real";
 
 export interface PredictRow {
@@ -44,17 +52,21 @@ export function metric(value: unknown): string {
 }
 
 export async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(path);
+  const response = await fetch(apiUrl(path));
   if (!response.ok) {
     const body = await response.json().catch(() => ({ detail: response.statusText }));
-    throw new Error(body.detail || "Request failed");
+    throw new Error(typeof body.detail === "string" ? body.detail : "Request failed");
   }
   return response.json() as Promise<T>;
 }
 
 export async function predict(form: FormData): Promise<{ model: string; cpu_mode: boolean; results: PredictRow[] }> {
-  const response = await fetch("/api/predict", { method: "POST", body: form });
+  const response = await fetch(apiUrl("/api/predict"), { method: "POST", body: form });
   const body = await response.json().catch(() => ({ detail: response.statusText }));
-  if (!response.ok) throw new Error(body.detail || "Scoring failed");
+  if (!response.ok) throw new Error(typeof body.detail === "string" ? body.detail : "Scoring failed");
   return body;
+}
+
+export function apiBase(): string {
+  return API_BASE;
 }
