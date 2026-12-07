@@ -1,108 +1,212 @@
-﻿# DINO-MAC Lite (Fast)
+﻿# Robust Deepfake Detection (DINO-MAC Lite)
 
-Does **DINOv3-Small + LoRA + MAC** (a head that fuses the CLS token, the four register tokens and the mean
-patch token) keep its robustness to image degradations at low compute? One public dataset, a CLS-head
-baseline (F1) versus the MAC model (F2), and frozen-feature reference models (M0, E1).
+A deepfake detector that scores face images as real or fake using a fine-tuned vision model.
 
-Scope, stated plainly: this is **not** a paper reproduction, makes **no cross-dataset claim**, and makes
-**no claim against any challenge result**. Every number in the report is read from files under `runs/`
-that were written by code.
+This project adapts **DINOv3-Small** with **LoRA** and compares two classification heads on the same training budget. It evaluates clean images and the same images under compression, blur, noise, rescaling, and mixed degradations. A local web UI can score uploaded faces.
 
-## Requirements
+---
 
-- Windows 11, PowerShell, Python 3.10-3.12, an NVIDIA GPU with CUDA (developed on an RTX 3050 laptop, 6 GB).
-- No CPU fallback exists: without CUDA the `doctor` gate fails by design.
-- DINOv3 weights are gated: run `huggingface-cli login` (or `hf auth login`) and accept the licence on
-  the [Small](https://huggingface.co/facebook/dinov3-vits16-pretrain-lvd1689m) and
-  [Base](https://huggingface.co/facebook/dinov3-vitb16-pretrain-lvd1689m) model pages.
-- Dataset at `Dataset/{Train,Validation,Test}/{Real,Fake}` (names are parsed case-insensitively and discovered automatically, see `DECISIONS.md`; `Dataset/` is never modified).
-- Large arrays go to `%DINOMAC_CACHE%` (default `C:/MSA2_cache`; about 13 GB for the materialized sets).
-  `D:` alone is too small.
+## What this project does
 
-## Reproduce everything
+1. Loads one public face dataset (`Real` / `Fake` splits).
+2. Removes exact pixel duplicates.
+3. Preprocesses each image to a 224×224 crop and ImageNet-normalises it.
+4. Fine-tunes DINOv3-Small with LoRA on later transformer blocks.
+5. Compares:
+   - **F1 (CLS):** one linear head on the class token, BCE only.
+   - **F2 (MAC):** concatenates the class token, four register tokens, and the mean patch token (6 × 384 = 2304), with auxiliary heads and a supervised-contrastive term during training (stripped at export).
+6. Also reports frozen-feature references (**M0** Small, **E1** Base) and a six-head frozen ablation (**H1–H6**).
+7. Serves a local detector UI for single-image and batch scoring.
 
-```powershell
-.\run_all.ps1                 # venv, torch (CUDA), requirements, every phase with its gate, git commit per phase
-.\run_all.ps1 -List           # step names
-.\run_all.ps1 -From probe     # resume
-```
+**Scope:** one dataset, one training seed, no cross-dataset claim, and no challenge-leaderboard claim. Scores are uncalibrated estimates, not probabilities of truth.
 
-`run_all.ps1` sets `PYTHONUTF8=1` and `MPLBACKEND=Agg`, runs each phase's gate (a pytest selection or a
-built-in check), and stops at the first failure.
+---
 
-## Manual commands
+## Main results (clean test, frozen threshold)
 
-```powershell
-python -m venv .venv ; .\.venv\Scripts\Activate.ps1
-pip install torch --index-url https://download.pytorch.org/whl/cu126   # match `nvidia-smi`
-pip install -r requirements.txt
-$env:PYTHONUTF8 = "1" ; $env:MPLBACKEND = "Agg" ; $env:DINOMAC_CACHE = "C:/MSA2_cache"
+Test set: **10,905** images (5,413 real / 5,492 fake). Threshold frozen so clean validation reals have at most **1%** false alarms.
 
-python -m dinomac doctor                         # P0  GPU, CUDA, versions, VRAM/RAM/disk, fwd+bwd, HF, models, bf16
-pytest tests/test_env.py
+| Model | Clean AUC | Accuracy | Recall | FPR |
+| --- | ---: | ---: | ---: | ---: |
+| F2 (MAC, adapted) | 0.98365 | 0.867 | 0.746 | 0.00998 |
+| F1 (CLS, adapted) | 0.98368 | 0.878 | 0.767 | 0.00998 |
+| M0 (frozen Small) | 0.95335 | 0.818 | 0.664 | 0.02605 |
+| E1 (frozen Base) | 0.95894 | 0.826 | 0.674 | 0.02014 |
 
-python -m dinomac audit --figures                # P1  manifest, hashes, dedup, subsets, figures 1-2
-pytest tests/test_data.py
-pytest tests/test_corruptions.py                 # P2
-python -m dinomac materialize --figures          # P3  Val-S corrupted + Test-S (19 conditions), figure 3
-pytest tests/test_model.py tests/test_losses.py  # P4
-python -m dinomac probe --figures                # P5  precision parity, throughput, N_seen, figures 4-5
-python -m dinomac extract                        # P6  frozen features (Small, Base)
-python -m dinomac tier0 --figures                #     H1-H6 x 3 seeds, M0, E1, leakage check
-python -m dinomac train --exp f2_mac --smoke     # P7  8,000 samples through the full code path
-python -m dinomac train --exp f2_mac --supervise --figures   # P8  F2, auto-resume after crashes
-python -m dinomac train --exp f1_cls --supervise --figures   #     F1 (same budget and optimizer)
-python -m dinomac evaluate --figures             # P9  refuses unless runs/<exp>/frozen.json exists
-python -m dinomac benchmark --figures            #     batch-1 latency, peak VRAM
-python -m dinomac report                         # P10 18 figures, reports/REPORT.md and REPORT.html
-pytest -q
+After equal LoRA adaptation, F1 and F2 are essentially tied on this test. The multi-token head is clearly better on **frozen** features; that advantage does not survive matched fine-tuning.
 
-python -m dinomac all                            # every stage above in order, stops at the first failure
-```
+Seen-mean AUC (15 corruptions): about **0.976** for both adapted models. Strongest drop is on mixed severe (~0.923).
 
-Every command accepts `--config PATH` and repeated `--set KEY=VALUE` overrides
-(for example `--set data.pool_size=400`). Exit codes: 0 ok, 1 failed, 2 refused (e.g. missing
-`frozen.json`), 3 contract not implemented yet.
+---
 
-## Layout
+## Method (short)
 
-```
-dinomac/    data corruptions model lora losses config doctor cli  (+ engine features metrics stats probe plots report)
-configs/    base.yaml  tier0/h1..h6  tier1/{f1_cls,f2_mac}.yaml  generated/fast.yaml (written by `probe`)
-tests/      test_env test_data test_corruptions test_model test_losses test_metrics test_engine test_plots test_cli
-data/       manifest.csv manifest_dedup.csv audit.json subsets.json materialized/index.json
-runs/       probe/  tier0/{m0,e1,h*}/  f1_cls/  f2_mac/  eval/      (one folder per experiment, immutable)
-figures/    fig01..fig18 (PNG, 200 dpi) and the CSV behind each
-reports/    REPORT.md REPORT.html
-logs/       errors.md  <phase>_<timestamp>.log  stage_times.jsonl  doctor.json
-PROGRESS.md DEVIATIONS.md DECISIONS.md BLOCKERS.md run_all.ps1
-```
+### Backbone and adaptation
 
-## Rules the code enforces
+- Backbone: `facebook/dinov3-vits16-pretrain-lvd1689m` (width 384, 12 blocks, 4 registers, patch 16).
+- LoRA: rank 8, alpha 16, on Q/K/V of blocks 6–11.
+- Optimizer: AdamW (LoRA lr `2e-4`, head lr `1e-3`), cosine schedule, 5% warmup.
+- Budget: **128,768** samples each for F1 and F2, seed **42**, effective batch 64, precision **fp32**.
 
-- Test labels never guide a choice; `evaluate` refuses to run without `runs/<exp>/frozen.json`
-  (checkpoint hash, threshold, manifest hash, seed, config hash).
-- F1 and F2 differ only in head and loss: `configs/tier1/*.yaml` inherit data, budget, optimizer, seeds and
-  corruption stream from `configs/base.yaml` (`tests/test_cli.py` checks this).
-- The training corruption sampler takes no label argument (`tests/test_corruptions.py` checks the signature).
-- No `peft`, no `torch.compile`, no bare `except`, no warning suppression (`tests/test_env.py` scans the source).
-- Deviations: `DEVIATIONS.md`. Errors: `logs/errors.md`. Decisions: `DECISIONS.md`. Blockers: `BLOCKERS.md`.
+### Preprocessing
 
-## Detector
+1. Decode to RGB.
+2. Native faces in this collection are ~256 px (sides in [224, 288]).
+3. Evaluation: 224 center crop (no resize when native).
+4. Training: random 224 crop + horizontal flip with probability 0.5.
+5. ImageNet mean/std normalisation before the backbone.
 
-A local page for scoring one image, a batch of any size, and the saved results. It loads the frozen F1 and F2 checkpoints, binds to `127.0.0.1`, and does not retrain.
+### Corruption grid
 
-Double-click `DinoMacDetector.exe` in this folder. It loads the models, opens the browser, and stops the server when you press Enter in its window. The same start from a terminal:
+- **Seen (15):** JPEG 70/40/15, blur 0.5/1/2, noise 3/8/15, downsample 0.75/0.5/0.25, mixed mild/medium/severe.
+- **Held out (4):** WebP 30, motion blur 9, shot noise 30, color shift.
+
+---
+
+## Local detector UI
+
+Tabs: **Detect**, **Batch**, **Model and results**.
 
 ```powershell
 .\run_ui.ps1
-```
-
-`run_ui.ps1` builds `ui\dist` if it is missing, starts the server, and opens the browser when `/api/health` answers. The same server from a terminal:
-
-```powershell
-$env:PYTHONUTF8 = "1"
+# or
 .\.venv\Scripts\python.exe -m app.main --port 8000
 ```
 
-F1 is the default model. F2 is the MAC head. Scores are uncalibrated estimates. Details, measured latency, and the Lighthouse numbers are in `UI_REPORT.md`.
+Then open `http://127.0.0.1:8000/`.
+
+- Binds to **127.0.0.1** only.
+- Uploads stay in memory for the request (not written, not logged).
+- Default model: F1. Switch to F2 in the UI.
+- Batch page accepts any number of images and sends them in groups of 20.
+- Optional: double-click `DinoMacDetector.exe` if you build the local launcher (not shipped in this repo by default).
+
+Frontend: Vite + React + TypeScript under `ui/` (build with `npm install && npm run build` in `ui/` if `ui/dist` is missing).
+
+---
+
+## Requirements
+
+- Windows + PowerShell (or adapt the scripts).
+- Python **3.10–3.12**.
+- NVIDIA GPU with CUDA (training and default serving expect CUDA; CPU serving is available with `--device cpu`).
+- Hugging Face access to gated DINOv3 weights:
+  - [DINOv3-Small](https://huggingface.co/facebook/dinov3-vits16-pretrain-lvd1689m)
+  - [DINOv3-Base](https://huggingface.co/facebook/dinov3-vitb16-pretrain-lvd1689m) (for E1 / latency reference)
+- Dataset layout: `Dataset/{Train,Validation,Test}/{Real,Fake}` (names discovered case-insensitively). **`Dataset/` is never modified** and is **not** included in this repository.
+- Optional cache for large arrays: env `DINOMAC_CACHE` (default often `C:/MSA2_cache`).
+
+---
+
+## Setup
+
+```powershell
+cd <this-repo>
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# Install torch for your CUDA version, e.g.:
+pip install torch --index-url https://download.pytorch.org/whl/cu126
+pip install -r requirements.txt
+
+huggingface-cli login   # or: hf auth login
+# Accept the DINOv3 licences on the Hub pages above.
+
+$env:PYTHONUTF8 = "1"
+$env:MPLBACKEND = "Agg"
+```
+
+Place the dataset under `Dataset/` as described, or point configs at your copy.
+
+---
+
+## Reproduce the research pipeline
+
+Full orchestrated run:
+
+```powershell
+.\run_all.ps1              # phases with gates
+.\run_all.ps1 -List        # step names
+.\run_all.ps1 -From probe  # resume
+```
+
+Manual stages (order matters):
+
+```powershell
+python -m dinomac doctor
+python -m dinomac audit --figures
+python -m dinomac materialize --figures
+python -m dinomac probe --figures
+python -m dinomac extract
+python -m dinomac tier0 --figures
+python -m dinomac train --exp f2_mac --smoke
+python -m dinomac train --exp f2_mac --supervise --figures
+python -m dinomac train --exp f1_cls --supervise --figures
+python -m dinomac evaluate --figures
+python -m dinomac benchmark --figures
+python -m dinomac report
+pytest -q
+```
+
+Every command accepts `--config PATH` and `--set KEY=VALUE`. Exit codes: `0` ok, `1` failed, `2` refused (e.g. missing `frozen.json`).
+
+---
+
+## Repository layout
+
+```
+app/            FastAPI detector server (local UI backend)
+dinomac/        Training / eval core (data, corruptions, model, LoRA, losses, metrics, plots, CLI)
+ui/             React detector frontend (source + production dist)
+configs/        base.yaml, tier0 (H1–H6), tier1 (f1_cls, f2_mac), generated/fast.yaml
+tests/          pytest suite
+scripts/        helpers (contrast check, loadtest, …)
+figures/        fig01–fig18 (PNG + CSV)
+runs/           experiment configs, frozen thresholds, metrics JSON
+                (weight files *.pt are gitignored)
+data/           audit / subset metadata (manifests with local paths are gitignored)
+logs/           local run logs (gitignored)
+paper/          LaTeX sources / figures used for reports (named PDFs gitignored)
+presentation/   slide build tooling (named decks / scripts gitignored)
+```
+
+---
+
+## What is not in this GitHub repo
+
+For privacy, size, and licence reasons the following stay local (see `.gitignore`):
+
+- `Dataset/` (~full image dump)
+- `.venv/`, `ui/node_modules/`
+- trained weights (`runs/**/*.pt`)
+- `logs/` (may contain account / machine paths)
+- data manifests with absolute paths
+- named course reports, author cover pages, and presentation scripts with personal details
+- `.env` / credential files
+
+Clone the code, obtain the dataset and DINOv3 weights yourself, then train or place checkpoints under `runs/`.
+
+---
+
+## Acceptance rules (research checklist)
+
+Fixed before the F2-vs-F1 comparison:
+
+| Rule | Idea |
+| --- | --- |
+| C0 | Pipeline finishes within the time budget |
+| C1 | F2 ahead of F1 on seen-mean AUC (paired 95% interval above 0) |
+| C2 | F2’s clean→seen drop is no worse than F1’s |
+| C3 | F2 unseen mean stays close to F1 |
+| C4 | Clean AUC / FPR stay within agreed bounds |
+| C5 | Small latency vs Base (speed rule) |
+
+On the recorded run, C0 / C3 / C4 passed; C1 / C2 / C5 did not. That changes the **claim**, not whether the detectors run. After equal LoRA, F1 matches F2 on this set.
+
+---
+
+## Notes
+
+- Numbers in reports and the UI results tab are read from files under `runs/` / `figures/` when present; missing files show as unavailable.
+- Do not retune the operating threshold on test labels or on unlabeled outside images.
+- Outside this dataset, low scores often mean “does not look like these fakes,” not “proven authentic.”
