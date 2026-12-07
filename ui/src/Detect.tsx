@@ -107,7 +107,13 @@ export default function Detect({ model, setModel }: { model: string; setModel: (
           ))}
         </div>
         {busy ? <p>Scoring…</p> : null}
-        {error ? <p className="error" role="alert">{error}</p> : null}
+        {error ? (
+          <p className="error" role="alert">
+            {error}
+            {" "}
+            If this is the Vercel site, scoring needs the FastAPI server. Locally use run_ui.ps1.
+          </p>
+        ) : null}
       </section>
       <section>
         {row ? <Verdict row={row} preview={preview} /> : (

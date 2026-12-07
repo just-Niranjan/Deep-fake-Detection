@@ -69,6 +69,12 @@ export default function App() {
             <p className="lede">A local estimate of whether a face image looks real or fake. The number is an uncalibrated score from one dataset.</p>
             {health?.cpu_mode ? <span className="badge">CPU mode</span> : null}
             {health && health.status !== "ready" ? <p className="muted">Models are still loading.</p> : null}
+            {!health ? (
+              <p className="error" role="status">
+                Detector API is not connected. This Vercel page is UI only. Run the model server locally with{" "}
+                <code>run_ui.ps1</code> or set <code>VITE_API_BASE</code> to a public API.
+              </p>
+            ) : null}
           </div>
           <button
             type="button"

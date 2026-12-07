@@ -1,0 +1,32 @@
+Upload this whole folder to your Hugging Face Space (Files tab).
+
+Keep this layout:
+
+  app.py
+  requirements.txt
+  README.md
+  thresholds.json
+  dinomac/   (all .py files inside — replace the whole folder if updating)
+  runs/f1_cls/best.pt
+  runs/f1_cls/config.json
+  runs/f1_cls/frozen.json
+  runs/f2_mac/best.pt
+  runs/f2_mac/config.json
+  runs/f2_mac/frozen.json
+
+Steps:
+1. Open your Space → Files → Upload files (or drag the folder contents).
+2. When fixing a crash, always replace:
+     - requirements.txt
+     - README.md   (sdk_version must match Gradio pin)
+     - app.py
+     - dinomac/    (entire folder, if changed)
+3. Commit / save, then Settings → Factory reboot if it does not rebuild itself.
+4. Settings → Secrets → add HF_TOKEN (Hugging Face token with access to
+   facebook/dinov3-vits16-pretrain-lvd1689m). Also accept the model license on
+   that model page while logged in.
+5. Wait for Building → Running.
+6. Open the App tab and upload a face image. First run downloads the backbone
+   and can take a few minutes.
+
+Do NOT upload Dataset/, .venv/, or the rest of D:\MSA2.

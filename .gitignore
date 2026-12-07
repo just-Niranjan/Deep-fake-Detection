@@ -106,6 +106,10 @@ UI_REPORT.md
 # Nested clone of the remote (do not commit another .git inside this repo)
 Deep-fake-detection/
 
+# Hugging Face Space upload pack (includes .pt weights; upload to HF, not GitHub)
+hf_space/runs/
+
+
 # Local launcher binary / temp / generated cache
 DinoMacDetector.exe
 app/cache/
