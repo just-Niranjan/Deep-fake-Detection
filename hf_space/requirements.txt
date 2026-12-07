@@ -1,9 +1,9 @@
-# Gradio 5.47.2+ fixes the Pydantic "additionalProperties: bool" API-info crash
-# that breaks Gradio 4.x on current Spaces images. Keep hub <1.0 so transformers 4.x
-# stays compatible (hub 1.x wants transformers 5).
+# The Space image is Python 3.10. Transformers 5.21+ needs Python 3.11.
+# 5.20.2 is the newest 3.10 build and has the DINOv3 layout this checkpoint uses
+# (backbone.model.layer.*.attention.q_proj).
 gradio==5.47.2
-huggingface_hub>=0.26.2,<1.0
-transformers>=4.56.0,<5.0
+huggingface_hub>=1.0,<2
+transformers==5.20.2
 
 # Model / tensors
 torch

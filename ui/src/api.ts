@@ -1,5 +1,8 @@
-/** Empty in local Vite (proxy /api → 127.0.0.1:8000). Set VITE_API_BASE on Vercel to a public API origin. */
-const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, "") || "";
+/** Local `npm run dev` leaves this empty so Vite proxies /api to 127.0.0.1:8000.
+ * A production build calls the public Space unless VITE_API_BASE overrides it. */
+const SPACE_ORIGIN = "https://sinjojo-deep-fake-detection.hf.space";
+const fromEnv = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, "") || "";
+const API_BASE = fromEnv || (import.meta.env.PROD ? SPACE_ORIGIN : "");
 
 export function apiUrl(path: string): string {
   if (path.startsWith("http://") || path.startsWith("https://")) return path;

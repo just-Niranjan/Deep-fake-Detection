@@ -8,6 +8,9 @@ import os
 import time
 from pathlib import Path
 
+# Gradio 5 also starts a Node server on 7861. Spaces already uses that port, so the app exits.
+os.environ["GRADIO_SSR_MODE"] = "false"
+
 # ZeroGPU patches torch only if this import runs before torch is loaded.
 import spaces
 import gradio as gr
@@ -23,6 +26,7 @@ ROOT = Path(__file__).resolve().parent
 
 # Spaces injects HF_TOKEN as an env secret; make it visible to huggingface_hub/transformers.
 _token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+print("HF_TOKEN is set." if _token else "HF_TOKEN is missing. Gated DINOv3 cannot download.", flush=True)
 if _token:
     os.environ.setdefault("HUGGING_FACE_HUB_TOKEN", _token)
     try:
@@ -191,21 +195,21 @@ def samples() -> dict:
     return {"samples": []}
 
 
-@api.get("/api/results")
-def results() -> JSONResponse:
+@api.get("/api/results", response_model=None)
+def results():
     return JSONResponse(
         {"detail": "Charts stay in the project files. This Space only scores uploaded images."},
         status_code=404,
     )
 
 
-@api.post("/api/predict")
+@api.post("/api/predict", response_model=None)
 async def api_predict(
     files: list[UploadFile] | None = File(default=None),
     model: str = Form(default="f1"),
     stress: str = Form(default="false"),
     saliency: str = Form(default="false"),
-) -> JSONResponse | dict:
+):
     del stress, saliency  # Vercel sends these off. Extra passes would burn the free GPU quota.
     if model not in {"f1", "f2"}:
         return JSONResponse({"detail": "Model must be f1 or f2."}, status_code=400)
@@ -253,7 +257,7 @@ demo = gr.Interface(
     flagging_mode="never",
 )
 
-app = gr.mount_gradio_app(api, demo.queue(), path="/")
+app = gr.mount_gradio_app(api, demo.queue(), path="/", ssr_mode=False)
 
 if __name__ == "__main__":
     # Spaces sets PORT. / serves Gradio; /api/* serves the Vercel UI.
